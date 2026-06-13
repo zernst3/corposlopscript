@@ -1,0 +1,33 @@
+// people.corp - CorpoSlopScript library module (socialized departments)
+// A library file has no kickoff; only socialize'd names are importable.
+
+socialize department Employee {
+    verbiage name
+    bandwidth impact
+
+    action item kickoff(stakeholder verbiage name, stakeholder bandwidth impact) {
+        our name = name
+        our impact = impact
+    }
+
+    action item rating() {
+        assuming our impact > 90 {
+            the takeaway is "Exceeds Expectations"
+        } pivot assuming our impact > 60 {
+            the takeaway is "Meets Expectations"
+        } pivot {
+            the takeaway is "Performance Improvement Plan"
+        }
+    }
+}
+
+socialize department Manager supervises Employee {
+    // FYI: managers grade on a curve (their own)
+    action item rating() {
+        assuming our impact > 60 {
+            the takeaway is "Exceeds Expectations"
+        } pivot {
+            the takeaway is "Meets Expectations"
+        }
+    }
+}

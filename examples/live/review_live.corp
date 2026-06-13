@@ -1,0 +1,42 @@
+// review_live.corp - CorpoSlopScript DEMO (live S&P 500)
+// NON-deterministic: the day's market decides whether the layoffs proceed.
+// This is a DEMO, not a golden test. For tests, stub pull_the_numbers() (see SPEC §8).
+// Run: corposlop run examples/live/review_live.corp
+onboard Employee from people
+onboard Manager from people
+
+kickoff {
+    action item market_direction(stakeholder bandwidth change) {
+        assuming change >= 0 {
+            the takeaway is "up"
+        } pivot {
+            the takeaway is "down"
+        }
+    }
+
+    backlog<Employee> roster = [
+        initiative Employee("Dana", 95),
+        initiative Manager("Pat", 65),
+        initiative Employee("Chris", 30)
+    ]
+
+    loop in each person of roster {
+        ping person.name + ": " + synergize person.rating()
+    }
+
+    // pull the live market and let it run the company
+    workstream feed = take pull_the_numbers("S&P 500") offline
+    bandwidth market = per my last email, feed
+
+    ping "S&P 500 change:"
+    ping market
+
+    tradeoffs synergize market_direction(market) {
+        scenario "up" {
+            ping "market is up: promotions approved, layoffs deferred"
+        }
+        worst case {
+            ping "market is down: initiating headcount actions"
+        }
+    }
+}

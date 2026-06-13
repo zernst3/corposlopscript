@@ -1,0 +1,113 @@
+// review_cycle.corp - CorpoSlopScript proof-of-concept (GOLDEN / deterministic)
+// FYI: Q4 performance review cycle, fully automated for "consistency."
+// Run: corposlop run examples/review_cycle.corp   (expected output: review_cycle.out)
+kickoff {
+    low-hanging fruit EXCEEDS_BAR = 90
+    low-hanging fruit MEETS_BAR = 60
+    low-hanging fruit SEVERANCE_BUDGET = 100000
+
+    action item runComplianceReview(stakeholder roster) {
+        the takeaway is "audit complete: no findings (as usual)"
+    }
+
+    department Employee {
+        verbiage name
+        bandwidth impact
+
+        action item kickoff(stakeholder verbiage name, stakeholder bandwidth impact) {
+            our name = name
+            our impact = impact
+        }
+
+        action item rating() {
+            assuming our impact > EXCEEDS_BAR {
+                the takeaway is "Exceeds Expectations"
+            } pivot assuming our impact > MEETS_BAR {
+                the takeaway is "Meets Expectations"
+            } pivot {
+                the takeaway is "Performance Improvement Plan"
+            }
+        }
+    }
+
+    department Manager supervises Employee {
+        // FYI: managers grade on a curve (their own)
+        action item rating() {
+            assuming our impact > MEETS_BAR {
+                the takeaway is "Exceeds Expectations"
+            } pivot {
+                the takeaway is "Meets Expectations"
+            }
+        }
+    }
+
+    backlog<Employee> roster = [
+        initiative Employee("Dana", 95),
+        initiative Employee("Sam", 72),
+        initiative Employee("Lee", 40),
+        initiative Manager("Pat", 65),
+        initiative Employee("Chris", 30)
+    ]
+
+    bandwidth promoted = 0
+    bandwidth coached = 0
+    bandwidth pipped = 0
+
+    loop in each person of roster {
+        verbiage result = synergize person.rating()
+        ping person.name + ": " + result
+
+        tradeoffs result {
+            scenario "Exceeds Expectations" {
+                move the needle promoted
+            }
+            scenario "Meets Expectations" {
+                move the needle coached
+            }
+            worst case {
+                move the needle pipped
+            }
+        }
+    }
+
+    directory<verbiage, bandwidth> summary = {
+        "promoted": promoted,
+        "coached": coached,
+        "pipped": pipped
+    }
+
+    ping "---"
+    ping "promoted:"
+    ping summary.promoted
+    ping "on a plan:"
+    ping summary.pipped
+
+    // every PIP needs sign-off from each layer of management
+    bandwidth signoffs = 0
+    circle back while on track {
+        move the needle signoffs
+        assuming signoffs >= 3 {
+            hard stop
+        }
+    }
+    ping "signoffs collected:"
+    ping signoffs
+
+    // process severance, but don't blow the budget
+    pilot {
+        bandwidth owed = summary.pipped * 60000
+        assuming owed > SEVERANCE_BUDGET {
+            escalate "severance exceeds budget"
+        }
+        ping "severance cleared"
+    } post-mortem (issue) {
+        ping "escalating to finance: " + issue
+    }
+
+    // kick off the compliance audit in the background (deterministic: no network)
+    workstream audit = take runComplianceReview(roster) offline
+    deliverable verdict = per my last email, audit
+    ping verdict
+
+    parking lot: revisit whether "impact" should mean anything
+}
